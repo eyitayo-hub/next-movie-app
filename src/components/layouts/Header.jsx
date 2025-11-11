@@ -67,18 +67,29 @@
 "use client";
 
 import { useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import { ThemeSwitcher } from "./ThemeSwitcher";
-import { Menu, X } from "lucide-react";
+import { Menu, X, LogOut } from "lucide-react";
 
 export const Header = () => {
   const pathname = usePathname();
+  const router = useRouter();
   const [isOpen, setIsOpen] = useState(true);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
+  // ✅ Handle Logout
+  const handleLogout = () => {
+    // Optional: clear any authentication tokens
+    // localStorage.removeItem("token");
+
+    setShowLogoutConfirm(false);
+    router.push("/login");
+  };
 
   return (
     <>
-      {/* === Toggle button (TOP-RIGHT CORNER) === */}
+      {/* === Toggle Button (Top Right Corner, only on mobile) === */}
       <button
         onClick={() => setIsOpen(!isOpen)}
         className="fixed top-4 right-4 z-50 p-2 bg-slate-800 text-white rounded-md md:hidden"
@@ -88,13 +99,20 @@ export const Header = () => {
 
       {/* === Sidebar === */}
       <aside
-        className={`fixed top-0 left-0 h-screen bg-neutral-200 dark:bg-slate-800 text-black dark:text-white p-6 flex flex-col justify-between transition-transform duration-300 ease-in-out z-40
-          ${isOpen ? "translate-x-0 w-64" : "-translate-x-full w-64"}
-          md:translate-x-0 md:static md:w-64
+        className={`fixed top-0 left-0 h-screen w-64 bg-neutral-200 dark:bg-slate-800 
+          text-black dark:text-white p-6 flex flex-col justify-between 
+          transition-transform duration-300 ease-in-out z-40 
+          ${isOpen ? "translate-x-0" : "-translate-x-full"} 
+          md:translate-x-0
         `}
       >
-        {/* Navigation */}
-        <nav className="mt-10 md:mt-0">
+        {/* === Logo === */}
+        <h1 className="flex justify-center text-4xl text-red-600 font-extrabold mb-10">
+          NOTFLIX
+        </h1>
+
+        {/* === Navigation === */}
+        <nav className="flex-1">
           <ul className="space-y-4">
             <li>
               <Link
@@ -123,11 +141,47 @@ export const Header = () => {
           </ul>
         </nav>
 
-        {/* Theme Switcher */}
-        <div className="mt-auto">
+        {/* === Bottom Section === */}
+        <div className="space-y-4">
+          {/* Theme Switcher */}
           <ThemeSwitcher />
+
+          {/* Logout Button */}
+          <button
+            onClick={() => setShowLogoutConfirm(true)}
+            className="w-full flex items-center justify-center space-x-2 py-2 px-4 
+              rounded bg-red-600 hover:bg-red-700 text-white transition-colors duration-200"
+          >
+            <LogOut size={18} />
+            <span>Logout</span>
+          </button>
         </div>
       </aside>
+
+      {/* === Logout Confirmation Modal === */}
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+          <div className="bg-white dark:bg-slate-800 p-6 rounded-lg shadow-xl text-center space-y-4 w-80">
+            <p className="text-lg font-semibold text-gray-800 dark:text-gray-200">
+              Are you sure you want to log out?
+            </p>
+            <div className="flex justify-center gap-4">
+              <button
+                onClick={handleLogout}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-md transition"
+              >
+                Yes, Logout
+              </button>
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                className="px-4 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-slate-700 dark:hover:bg-slate-600 rounded-md transition"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </>
   );
 };

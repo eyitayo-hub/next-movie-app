@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 export default function Login() {
   const router = useRouter();
   const [username, setUsername] = useState("");
@@ -79,6 +80,13 @@ export default function Login() {
             <p>POWERED BY SATORUTY</p>
           </div>
         </form>
+          <div className="fixed bottom-4 left-0 right-0 underline flex justify-center">
+                      <Link
+                        href="/faq"
+                      >
+                        FAQ
+                      </Link>
+        </div>
       </div>
     </div>
   );
